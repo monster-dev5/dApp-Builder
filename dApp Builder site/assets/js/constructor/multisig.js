@@ -1,411 +1,17 @@
 var multisigDapp = (function(){
-    var multisigContractAddress = '0xBb87F856b7dbD307Ba98347a9eC9bF6bA97712DF';
-    var multisigContractABI = [
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "",
-                    "type": "address"
-                },
-                {
-                    "name": "",
-                    "type": "uint256"
-                }
-            ],
-            "name": "wallets",
-            "outputs": [
-                {
-                    "name": "name",
-                    "type": "bytes32"
-                },
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                },
-                {
-                    "name": "allowance",
-                    "type": "uint256"
-                },
-                {
-                    "name": "appovalsreq",
-                    "type": "uint256"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                },
-                {
-                    "name": "logId",
-                    "type": "uint256"
-                }
-            ],
-            "name": "getLog",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "address"
-                },
-                {
-                    "name": "",
-                    "type": "uint256"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "getOwners",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "address[]"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "name",
-                    "type": "bytes32"
-                }
-            ],
-            "name": "getWalletId",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "uint256"
-                },
-                {
-                    "name": "",
-                    "type": "bool"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "getTxnNum",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "uint256"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "walletId",
-                    "type": "uint256"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "getTxn",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "uint256"
-                },
-                {
-                    "name": "",
-                    "type": "address"
-                },
-                {
-                    "name": "",
-                    "type": "uint256"
-                },
-                {
-                    "name": "",
-                    "type": "bytes"
-                },
-                {
-                    "name": "",
-                    "type": "uint8"
-                },
-                {
-                    "name": "",
-                    "type": "address[]"
-                },
-                {
-                    "name": "",
-                    "type": "address"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "constant": true,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "getLogsNum",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "uint256"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "anonymous": false,
-            "inputs": [
-                {
-                    "indexed": false,
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "TxnConfirmed",
-            "type": "event"
-        },
-        {
-            "anonymous": false,
-            "inputs": [
-                {
-                    "indexed": false,
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "TxnSumbitted",
-            "type": "event"
-        },
-        {
-            "anonymous": false,
-            "inputs": [
-                {
-                    "indexed": false,
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "WalletCreated",
-            "type": "event"
-        },
-        {
-            "constant": false,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "walletId",
-                    "type": "uint256"
-                },
-                {
-                    "name": "txId",
-                    "type": "uint256"
-                }
-            ],
-            "name": "confirmTransaction",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "bool"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "nonpayable",
-            "type": "function"
-        },
-        {
-            "constant": false,
-            "inputs": [
-                {
-                    "name": "approvals",
-                    "type": "uint256"
-                },
-                {
-                    "name": "owners",
-                    "type": "address[]"
-                },
-                {
-                    "name": "name",
-                    "type": "bytes32"
-                }
-            ],
-            "name": "createWallet",
-            "outputs": [],
-            "payable": true,
-            "stateMutability": "payable",
-            "type": "function"
-        },
-        {
-            "constant": false,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "walletId",
-                    "type": "uint256"
-                },
-                {
-                    "name": "txId",
-                    "type": "uint256"
-                }
-            ],
-            "name": "executeTxn",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "bool"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "nonpayable",
-            "type": "function"
-        },
-        {
-            "inputs": [],
-            "payable": false,
-            "stateMutability": "nonpayable",
-            "type": "constructor"
-        },
-        {
-            "constant": false,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "id",
-                    "type": "uint256"
-                }
-            ],
-            "name": "topBalance",
-            "outputs": [],
-            "payable": true,
-            "stateMutability": "payable",
-            "type": "function"
-        },
-        {
-            "anonymous": false,
-            "inputs": [
-                {
-                    "indexed": false,
-                    "name": "value",
-                    "type": "uint256"
-                }
-            ],
-            "name": "topUpBalance",
-            "type": "event"
-        },
-        {
-            "constant": false,
-            "inputs": [
-                {
-                    "name": "creator",
-                    "type": "address"
-                },
-                {
-                    "name": "destination",
-                    "type": "address"
-                },
-                {
-                    "name": "walletId",
-                    "type": "uint256"
-                },
-                {
-                    "name": "value",
-                    "type": "uint256"
-                },
-                {
-                    "name": "data",
-                    "type": "bytes"
-                }
-            ],
-            "name": "submitTransaction",
-            "outputs": [
-                {
-                    "name": "",
-                    "type": "bool"
-                }
-            ],
-            "payable": false,
-            "stateMutability": "nonpayable",
-            "type": "function"
-        }
-    ];
+    if (web3.version.network == "1") {
+        var multisigContractAddress = multisigMainAddress;
+        var network = 'main';
+    } else if (web3.version.network == "4") {
+        var multisigContractAddress = multisigRinkebyAddress;
+        var network = 'rinkeby';
+    } else {
+        return;
+    }
     
     return {
         init: function(){
-            window.multisigContract = web3.eth.contract(multisigContractABI).at(multisigContractAddress);
+            window.multisigContract = web3.eth.contract(multisigABI).at(multisigContractAddress);
             this.triggers();
         },
         create: function(approvals, owners, name, value){
@@ -426,7 +32,7 @@ var multisigDapp = (function(){
                     value: web3.toWei(value, 'ether')
                 }, function(e,d){
                     if (!e && d) {
-                        addApp(type, pure_name);
+                        addApp(type, pure_name, network);
                     }
                 })
             })
@@ -465,6 +71,13 @@ var multisigDapp = (function(){
                 console.log(owners);
                 that.create(approvals, owners, name, value);
             });
+            
+            if (network == "main") {
+                window.multisigUndeployed = window.multisigMainUndeployed;
+            } else if (network == "rinkeby") {
+                window.multisigUndeployed = window.multisigRinkebyUndeployed;
+            }
+            
             if (!$.isEmptyObject(window.multisigUndeployed)) {
                 setInterval(function(){
                     for (var key in window.multisigUndeployed) {
@@ -498,10 +111,18 @@ var multisigDapp = (function(){
                             success: function(data, status){
                                 if (!data.error && data.success) {
                                     if (redirect) {
-                                        location.href = '/builder/my-dapps.php';
+                                        if (network == "main") {
+                                            location.href = '/builder/my-dapps.php';
+                                        } else if (network == "rinkeby") {
+                                            location.href = '/builder/my-dapps.php?network=rinkeby';
+                                        }
                                     } else {
                                         delete window.multisigUndeployed[id];
-                                        $("#my-dapps-li").fadeIn();
+                                        if (network == "main") {
+                                            $("#my-dapps-li").fadeIn();
+                                        } else if (network == "rinkeby") {
+                                            $("#my-test-dapps-li").fadeIn();
+                                        }
                                     }
                                 }
                             }
